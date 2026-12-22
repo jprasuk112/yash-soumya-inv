@@ -539,6 +539,13 @@ a { color: inherit; }
 
 /* Venue card */
 .event-venue { margin-top: 22px; }
+button.event-venue {
+  width: min(100%, 430px);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+button.event-venue:hover { border-color: var(--gold-deep); }
 .venue {
   max-width: 430px; margin: 26px auto 0; padding: 18px 20px;
   display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start;
@@ -567,7 +574,12 @@ a { color: inherit; }
 .venue-grid { display: grid; gap: 34px; width: 100%; max-width: 980px; margin: 0 auto; }
 .venue-card { text-align: center; }
 .venue-card-date { font: 500 1.25rem/1.3 var(--serif); letter-spacing: .06em; color: var(--gold-deep); }
-.venue-card .venue { margin-top: 18px; }
+.venue-card .venue { margin-top: 18px; transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background .2s var(--ease); }
+.venue-card.is-highlighted .venue {
+  border-color: var(--gold-deep);
+  background: rgba(255, 248, 232, .96);
+  box-shadow: 0 0 0 3px rgba(197, 164, 109, .5), 0 18px 40px -22px rgba(81, 72, 63, .45);
+}
 @media (min-width: 880px) {
   .venue-grid { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
   .venue-grid:has(> :only-child) { grid-template-columns: minmax(0, 520px); justify-content: center; }
@@ -1893,6 +1905,7 @@ const WEDDING_CONFIG = {
       time: "12:15 PM onwards",
       venue: "Fort - Jashn",
       venueAddress: "Malviya Nagar",
+      venueId: "venue-jan18",
       caption: "Painting our hands with love, laughter, and the colours of new beginnings."
     },
     {
@@ -1904,6 +1917,7 @@ const WEDDING_CONFIG = {
       time: "7:00 PM onwards",
       venue: "Fort - Jashn",
       venueAddress: "Malviya Nagar",
+      venueId: "venue-jan18",
       caption: "Celebrating family, blessings, and beautiful traditions."
     },
     {
@@ -1915,6 +1929,7 @@ const WEDDING_CONFIG = {
       time: "11:15 AM",
       venue: "Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "A little sunshine, a little laughter, and lots of love."
     },
     {
@@ -1926,6 +1941,7 @@ const WEDDING_CONFIG = {
       time: "5:15 PM",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "Two families, one promise, and the beginning of forever."
     },
     {
@@ -1937,6 +1953,7 @@ const WEDDING_CONFIG = {
       time: "7:15 PM onwards",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "An evening of music, laughter, and unforgettable memories."
     },
     {
@@ -1948,6 +1965,7 @@ const WEDDING_CONFIG = {
       time: "11:15 PM onwards",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "The night continues with music, lights, and celebration."
     },
     {
@@ -1959,6 +1977,7 @@ const WEDDING_CONFIG = {
       time: "9:30 AM",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "Beginning the wedding day with blessings and gratitude."
     },
     {
@@ -1970,6 +1989,7 @@ const WEDDING_CONFIG = {
       time: "5:00 PM",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "The groom sets out, with blessings, music, and celebration."
     },
     {
@@ -1981,6 +2001,7 @@ const WEDDING_CONFIG = {
       time: "8:00 PM onwards",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "Garlands exchanged, and a joyful celebration of love, laughter, and a lifetime together."
     },
     {
@@ -1992,6 +2013,7 @@ const WEDDING_CONFIG = {
       time: "11:15 PM",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
+      venueId: "venue-jan19-20",
       caption: "Two hearts, seven sacred promises, and one beautiful forever."
     }
   ],
@@ -2267,6 +2289,7 @@ const WEDDING_CONFIG = {
   function buildVenueCard(vc) {
     const v = resolveVenue(vc);
     const card = el("article", "venue-card reveal");
+    if (vc.id) card.id = cleanText(vc.id, 40);
     card.appendChild(el("p", "venue-card-date", cleanText(vc.dateLabel, 80)));
 
     const box = el("div", "venue");
@@ -2365,13 +2388,16 @@ const WEDDING_CONFIG = {
       frag.appendChild(cloneTemplate("tpl-divider"));
       frag.appendChild(el("p", "event-caption", `“${ev.caption}”`));
       if (ev.venue || ev.venueAddress) {
-        const box = el("div", "venue event-venue");
+        const box = el("button", "venue event-venue");
+        box.type = "button";
+        box.setAttribute("aria-label", `View ${ev.venue || "venue"} on the venues page`);
         box.appendChild(cloneTemplate("tpl-pin"));
         const info = el("div", "venue-info");
         info.appendChild(el("p", "venue-label", "Venue"));
         if (ev.venue) info.appendChild(el("p", "venue-name", ev.venue));
         if (ev.venueAddress) info.appendChild(el("p", "venue-address", ev.venueAddress));
         box.appendChild(info);
+        box.addEventListener("click", () => goToVenue(ev.venueId));
         frag.appendChild(box);
       }
       const colors = ev.theme && Array.isArray(ev.theme.colors)
@@ -2406,6 +2432,48 @@ const WEDDING_CONFIG = {
       if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
+  }
+
+  let venueHighlightTimer = 0;
+  let venueNavToken = 0;
+
+  function afterCardInView(card, token, done) {
+    const start = performance.now();
+    const inView = () => {
+      const r = card.getBoundingClientRect();
+      return r.bottom > 90 && r.top < window.innerHeight - 90;
+    };
+    const tick = () => {
+      if (token !== venueNavToken) return;
+      if (inView() || performance.now() - start > 3000) {
+        done();
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function highlightVenue(card) {
+    $$(".venue-card.is-highlighted").forEach((node) => node.classList.remove("is-highlighted"));
+    void card.offsetWidth;
+    card.classList.add("is-highlighted");
+    window.clearTimeout(venueHighlightTimer);
+    venueHighlightTimer = window.setTimeout(() => card.classList.remove("is-highlighted"), 1000);
+  }
+
+  function goToVenue(venueId) {
+    const card = venueId ? document.getElementById(venueId) : null;
+    const venuesPage = document.getElementById("venues");
+    const token = ++venueNavToken;
+    if (!card || !venuesPage) {
+      const idx = pages.indexOf(venuesPage);
+      if (idx >= 0) goTo(idx);
+      return;
+    }
+    const behavior = reducedMotion() ? "auto" : "smooth";
+    card.scrollIntoView({ behavior, block: "center" });
+    afterCardInView(card, token, () => highlightVenue(card));
   }
 
   function currentIndex() {
