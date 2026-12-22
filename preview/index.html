@@ -502,8 +502,16 @@ a { color: inherit; }
   width: 100%; max-width: 1080px;
   display: grid; gap: 26px; align-items: center;
 }
-.event-art { width: min(78vw, 330px); margin: 0 auto; }
+.event-art { width: min(78vw, 330px); margin: 0 auto; position: relative; }
 .event-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.event-art-photo { display: none; width: 100%; align-items: flex-end; justify-content: center; }
+.event-art-photo img { display: block; width: 100%; height: auto; object-fit: contain; object-position: bottom; }
+.event-art-photo--pair img { width: 56%; margin: 0 -6%; }
+.event-art.is-caricature > .event-art-logo { display: none; }
+.event-art.is-caricature > .event-art-photo { display: flex; }
+.event-art .event-logo-fallback { display: none; }
+.event-art.is-logo-fallback .event-caricature { display: none; }
+.event-art.is-logo-fallback .event-logo-fallback { display: unset; }
 .event-copy { text-align: center; }
 
 .event-kicker { font: 500 .66rem/1.4 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--ink-soft); }
@@ -596,11 +604,13 @@ button.event-venue:hover { border-color: var(--gold-deep); }
 .event-page { min-height: auto; padding-top: calc(var(--header-h) + 22px); padding-bottom: 56px; }
 .event-page .event { gap: 14px; }
 .event-page .event-art { width: min(62vw, 250px); }
+.event-page .event-art[data-event-art="mehndi"].is-caricature { width: min(86vw, 340px); }
 .event-page .event-title { font-size: clamp(2.3rem, 8vw, 3.4rem); }
 @media (min-width: 880px) {
   .event-page { padding-top: calc(var(--header-h) + 28px); padding-bottom: 48px; }
   .event-page .event { gap: 56px; }
   .event-page .event-art { width: min(100%, 300px); }
+  .event-page .event-art[data-event-art="mehndi"].is-caricature { width: min(100%, 380px); }
 }
 
 /* Here to Help page */
@@ -1195,8 +1205,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="An open palm decorated with intricate henna and a mehndi cone">
+      <figure class="event-art reveal" data-event-art="mehndi">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="An open palm decorated with intricate henna and a mehndi cone">
           <circle cx="160" cy="165" r="135" fill="url(#gHaloSage)"/>
           <use class="spin-slow" style="--o:150px 190px" href="#mandala" x="40" y="80" width="220" height="220" opacity=".3"/>
           <!-- leafy sprigs -->
@@ -1243,6 +1253,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <g transform="translate(250 190)"><path class="twinkle" d="M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8Z" fill="#C5A46D"/></g>
           <g transform="translate(70 230)"><path class="twinkle" style="animation-delay:-1.5s" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5Z" fill="#C5A46D"/></g>
         </svg>
+        <div class="event-art-photo event-art-photo--pair">
+          <img data-caricature src="../images/yash-mehndi.png" alt="Yash at the Mehndi ceremony" />
+          <img data-caricature src="../images/somya-mehndi.png" alt="Somya at the Mehndi ceremony" />
+        </div>
       </figure>
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="mehndi"></div>
     </div>
@@ -1252,8 +1266,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="A Rajasthani jharokha arch framing a decorated kalash with mango leaves">
+      <figure class="event-art reveal" data-event-art="mayra">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="A Rajasthani jharokha arch framing a decorated kalash with mango leaves">
           <circle cx="160" cy="160" r="135" fill="url(#gHaloGold)"/>
           <path d="M58 288 V140 Q58 64 160 36 Q262 64 262 140 V288Z" fill="#FBF3E6"/>
           <path d="M58 288 V140 Q58 64 160 36 Q262 64 262 140 V288Z" fill="url(#bandhani)" stroke="#C5A46D" stroke-width="1.6"/>
@@ -1297,8 +1311,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 400" role="img" aria-label="Yash and Somya at their Haldi, framed by hanging marigold garlands">
+      <figure class="event-art reveal" data-event-art="haldi">
+        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya at their Haldi, framed by hanging marigold garlands">
           <circle cx="160" cy="210" r="150" fill="url(#gHaloHaldi)"/>
           <!-- hanging marigold strings -->
           <g transform="translate(36 0)"><g class="sway">
@@ -1325,7 +1339,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           </g></g>
           <ellipse cx="160" cy="386" rx="110" ry="9" fill="#51483F" opacity=".1"/>
           <!-- Couple photo for the Haldi page (background already removed) -->
-          <image href="../images/yash-haldi.png" x="44" y="66" width="232" height="322" preserveAspectRatio="xMidYMax meet"/>
+          <image class="event-caricature" data-caricature-src="../images/yash-haldi.png" href="../images/yash-haldi.png" x="44" y="66" width="232" height="322" preserveAspectRatio="xMidYMax meet"/>
+          <g class="event-logo-fallback">
+            <use href="#couple" x="70" y="92" width="180" height="216"/>
+          </g>
           <!-- small katoris & marigolds at their feet -->
           <path d="M8 368 Q16 388 38 388 Q60 388 68 368Z" fill="url(#gBrass)" stroke="#A88850"/>
           <ellipse cx="38" cy="368" rx="30" ry="6" fill="#E7B850" stroke="#A88850"/>
@@ -1346,8 +1363,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="A Rajasthani jharokha arch framing a decorated kalash with mango leaves">
+      <figure class="event-art reveal" data-event-art="engagement">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="A Rajasthani jharokha arch framing a decorated kalash with mango leaves">
           <circle cx="160" cy="160" r="135" fill="url(#gHaloGold)"/>
           <path d="M58 288 V140 Q58 64 160 36 Q262 64 262 140 V288Z" fill="#FBF3E6"/>
           <path d="M58 288 V140 Q58 64 160 36 Q262 64 262 140 V288Z" fill="url(#bandhani)" stroke="#C5A46D" stroke-width="1.6"/>
@@ -1391,8 +1408,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing at their Sangeet beneath twinkling string lights">
+      <figure class="event-art reveal" data-event-art="sangeet">
+        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing at their Sangeet beneath twinkling string lights">
           <circle cx="160" cy="220" r="150" fill="url(#gHaloBlush)"/>
           <!-- string lights -->
           <path d="M10 30 Q85 95 160 40 Q235 95 310 30" fill="none" stroke="#9C8F80" stroke-width="1"/>
@@ -1408,7 +1425,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           </g>
           <ellipse cx="160" cy="390" rx="118" ry="9" fill="#51483F" opacity=".1"/>
           <!-- Couple photo for the Sangeet page (background already removed) -->
-          <image href="../images/yash-sangeet.png" x="30" y="74" width="260" height="319" preserveAspectRatio="xMidYMax meet"/>
+          <image class="event-caricature" data-caricature-src="../images/yash-sangeet.png" href="../images/yash-sangeet.png" x="30" y="74" width="260" height="319" preserveAspectRatio="xMidYMax meet"/>
+          <g class="event-logo-fallback">
+            <use href="#couple" x="70" y="100" width="180" height="216"/>
+          </g>
           <!-- music notes -->
           <g transform="translate(22 170)"><g class="drift" fill="#9A4E57" stroke="#9A4E57" stroke-width="1.6">
             <path d="M0 0 V-24 L16 -28 V-4" fill="none"/><ellipse cx="-3.5" cy="0" rx="4.5" ry="3.4" stroke="none"/><ellipse cx="12.5" cy="-4" rx="4.5" ry="3.4" stroke="none"/>
@@ -1434,8 +1454,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing beneath twinkling string lights">
+      <figure class="event-art reveal" data-event-art="dj">
+        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing beneath twinkling string lights">
           <circle cx="160" cy="220" r="150" fill="url(#gHaloBlush)"/>
           <!-- string lights -->
           <path d="M10 30 Q85 95 160 40 Q235 95 310 30" fill="none" stroke="#9C8F80" stroke-width="1"/>
@@ -1450,8 +1470,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
             <circle class="bulb" cx="280" cy="56" r="4.5" style="animation-delay:-2.1s"/>
           </g>
           <ellipse cx="160" cy="390" rx="118" ry="9" fill="#51483F" opacity=".1"/>
-          <!-- Couple photo for the Sangeet page (background already removed) -->
-          <image href="../images/yash-sangeet.png" x="30" y="74" width="260" height="319" preserveAspectRatio="xMidYMax meet"/>
+          <!-- Couple photo for the DJ page (background already removed) -->
+          <image class="event-caricature" data-caricature-src="../images/yash-sangeet.png" href="../images/yash-sangeet.png" x="30" y="74" width="260" height="319" preserveAspectRatio="xMidYMax meet"/>
+          <g class="event-logo-fallback">
+            <use href="#couple" x="70" y="100" width="180" height="216"/>
+          </g>
           <!-- music notes -->
           <g transform="translate(22 170)"><g class="drift" fill="#9A4E57" stroke="#9A4E57" stroke-width="1.6">
             <path d="M0 0 V-24 L16 -28 V-4" fill="none"/><ellipse cx="-3.5" cy="0" rx="4.5" ry="3.4" stroke="none"/><ellipse cx="12.5" cy="-4" rx="4.5" ry="3.4" stroke="none"/>
@@ -1477,8 +1500,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="A temple illustration with a fluttering flag and glowing diyas">
+      <figure class="event-art reveal" data-event-art="bindayak">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="A temple illustration with a fluttering flag and glowing diyas">
           <circle cx="160" cy="160" r="135" fill="url(#gHaloSage)"/>
           <use class="spin-slow" style="--o:160px 140px" href="#mandala" x="40" y="20" width="240" height="240" opacity=".35"/>
           <g stroke="#C5A46D" stroke-width="1.3" stroke-linejoin="round">
@@ -1515,8 +1538,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="The groom wearing a floral sehra rides a decorated white horse">
+      <figure class="event-art reveal" data-event-art="nikasi">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="The groom wearing a floral sehra rides a decorated white horse">
           <circle cx="160" cy="160" r="135" fill="url(#gHaloGold)"/>
           <path d="M20 20 Q160 70 300 20" fill="none" stroke="#FFF6E6" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 9"/>
           <path d="M20 20 Q160 70 300 20" fill="none" stroke="#E7B850" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 9" stroke-dashoffset="4.5"/>
@@ -1579,15 +1602,18 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 300" role="img" aria-label="Yash and Somya at their reception, framed by a golden floral hoop">
+      <figure class="event-art reveal" data-event-art="reception">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="Yash and Somya at their reception, framed by a golden floral hoop">
           <circle cx="160" cy="150" r="135" fill="url(#gHaloSage)"/>
           <circle cx="160" cy="146" r="108" fill="#FFFCF6" opacity=".7"/>
           <circle cx="160" cy="146" r="108" fill="none" stroke="#C5A46D" stroke-width="1.5"/>
           <circle cx="160" cy="146" r="101" fill="none" stroke="#C5A46D" stroke-width=".7" stroke-dasharray="2 4"/>
           <ellipse cx="160" cy="291" rx="84" ry="7" fill="#51483F" opacity=".1"/>
           <!-- Couple photo for the Reception page (background already removed) -->
-          <image href="../images/yash-reception.png" x="65" y="10" width="190" height="282" preserveAspectRatio="xMidYMax meet"/>
+          <image class="event-caricature" data-caricature-src="../images/yash-reception.png" href="../images/yash-reception.png" x="65" y="10" width="190" height="282" preserveAspectRatio="xMidYMax meet"/>
+          <g class="event-logo-fallback">
+            <use href="#couple" x="86" y="48" width="148" height="178"/>
+          </g>
           <g fill="#A8B5A0">
             <use href="#leaf" transform="translate(84 222) rotate(160) scale(1.5)"/>
             <use href="#leaf" transform="translate(84 222) rotate(100) scale(1.4)"/>
@@ -1615,8 +1641,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
-      <figure class="event-art reveal">
-        <svg viewBox="0 0 320 310" role="img" aria-label="The couple beneath a floral mandap before the sacred fire">
+      <figure class="event-art reveal" data-event-art="phere">
+        <svg class="event-art-logo" viewBox="0 0 320 310" role="img" aria-label="The couple beneath a floral mandap before the sacred fire">
           <circle cx="160" cy="240" r="110" fill="url(#gFireGlow)"/>
           <path d="M40 96 Q160 -8 280 96Z" fill="url(#gCanopy)" stroke="#C5A46D" stroke-width="1.5"/>
           <path d="M70 90 Q160 16 250 90" fill="none" stroke="#C5A46D" stroke-width=".7" stroke-dasharray="2 4"/>
@@ -2694,18 +2720,59 @@ const WEDDING_CONFIG = {
   }
 
   /* ---------- 9. Optional custom caricature ---------- */
+  function probeImage(src) {
+    return new Promise((resolve) => {
+      if (!src) { resolve(false); return; }
+      const probe = new Image();
+      probe.onload = () => resolve(true);
+      probe.onerror = () => resolve(false);
+      probe.src = src;
+    });
+  }
+
   function setupCaricature() {
     const src = usableMediaSrc(CFG.caricatureImageUrl);
-    if (!src) return;
     const img = $("#caricatureImg");
+    const svgCouple = document.getElementById("heroCouple");
+    if (!src) {
+      if (img) img.hidden = true;
+      if (svgCouple) svgCouple.style.display = "";
+      return;
+    }
     img.alt = `Caricature of ${COUPLE}`;
     img.addEventListener("load", () => {
       img.hidden = false;
-      const svgCouple = document.getElementById("heroCouple");
       if (svgCouple) svgCouple.style.display = "none";
     });
-    img.addEventListener("error", () => { img.hidden = true; });
+    img.addEventListener("error", () => {
+      img.hidden = true;
+      if (svgCouple) svgCouple.style.display = "";
+    });
     img.src = src;
+  }
+
+  /* Event caricatures fall back to that event's logo if the image is missing. */
+  function setupEventArt() {
+    $$("[data-event-art]").forEach((figure) => {
+      const photos = $$("[data-caricature]", figure);
+      const svgPhotos = $$("[data-caricature-src]", figure);
+
+      if (photos.length) {
+        Promise.all(photos.map((img) => probeImage(usableMediaSrc(img.getAttribute("src") || "")))).then((results) => {
+          const ok = results.every(Boolean);
+          figure.classList.toggle("is-caricature", ok);
+          photos.forEach((img) => { img.hidden = !ok; });
+        });
+      }
+
+      svgPhotos.forEach((node) => {
+        const src = usableMediaSrc(node.getAttribute("data-caricature-src") || node.getAttribute("href") || "");
+        probeImage(src).then((ok) => {
+          figure.classList.toggle("is-logo-fallback", !ok);
+          if (!ok) node.removeAttribute("href");
+        });
+      });
+    });
   }
 
   /* ---------- 10. RSVP ---------- */
@@ -3101,6 +3168,7 @@ const WEDDING_CONFIG = {
   safe("countdown", setupCountdown);
   safe("music", setupMusic);
   safe("caricature", setupCaricature);
+  safe("eventArt", setupEventArt);
   safe("rsvp", setupRSVP);
   let builder = false;
   safe("builder", () => { builder = setupBuilder(); });
