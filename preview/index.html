@@ -211,13 +211,15 @@ a { color: inherit; }
 }
 .env-seal {
   position: absolute; left: 50%; top: 60%; z-index: 4;
-  width: 64px; height: 64px; margin: -32px 0 0 -32px;
-  display: grid; place-items: center; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #D0898C, #A3505A 72%);
-  color: #FBEFD9; font: 500 1.05rem/1 var(--serif); letter-spacing: .06em;
-  box-shadow: 0 5px 12px rgba(120, 50, 55, .35), inset 0 0 0 4px rgba(255,255,255,.08), inset 0 0 0 5px rgba(251, 239, 217, .4);
+  width: 78px; height: 78px; margin: -39px 0 0 -39px;
+  display: grid; place-items: center;
+  background: none; box-shadow: none;
   transition: opacity .45s, transform .45s var(--ease);
   animation: sealPulse 2.8s ease-in-out infinite;
+
+}
+.env-seal img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
 }
 .envelope:hover .env-seal { transform: scale(1.06); }
 .envelope-screen.is-opening .env-seal { opacity: 0; transform: scale(.6); animation: none; }
@@ -258,10 +260,10 @@ a { color: inherit; }
   border-bottom: 1px solid rgba(197, 164, 109, .22);
 }
 .monogram {
-  font: 500 1.35rem/1 var(--serif); text-decoration: none; letter-spacing: .04em;
-  display: inline-flex; align-items: baseline; gap: 2px; padding: 6px 4px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px; text-decoration: none;
 }
-.monogram i { font-family: var(--script); font-style: normal; color: var(--gold-deep); font-size: 1.15rem; }
+.monogram img { width: 42px; height: 42px; object-fit: contain; display: block; }
 .page-indicator {
   display: flex; align-items: baseline; gap: 8px;
   font: 500 .64rem/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--ink-soft);
@@ -528,6 +530,7 @@ a { color: inherit; }
   color: var(--accent, var(--gold-deep));
 }
 .event-time::before, .event-time::after { content: ""; width: 30px; height: 1px; background: currentColor; opacity: .5; }
+.event-time + .event-time { margin-top: 8px; }
 .event-caption {
   max-width: 24ch; margin: 0 auto;
   font: italic 400 clamp(1.3rem, 4.2vw, 1.65rem)/1.4 var(--serif);
@@ -606,6 +609,15 @@ button.event-venue:hover { border-color: var(--gold-deep); }
 .event-page .event-art { width: min(62vw, 250px); }
 .event-page .event-art[data-event-art="mehndi"].is-caricature { width: min(86vw, 340px); }
 .event-page .event-title { font-size: clamp(2.3rem, 8vw, 3.4rem); }
+.event-title-sub {
+  display: block;
+  margin-top: .16em;
+  font-size: .48em;
+  line-height: 1.15;
+  letter-spacing: .03em;
+}
+.event-part + .event-part { margin-top: 22px; }
+.event-part .event-title { font-size: clamp(2rem, 7vw, 2.9rem); }
 @media (min-width: 880px) {
   .event-page { padding-top: calc(var(--header-h) + 28px); padding-bottom: 48px; }
   .event-page .event { gap: 56px; }
@@ -637,9 +649,7 @@ button.event-venue:hover { border-color: var(--gold-deep); }
 #haldi      { --accent: #8A6712; --bg: radial-gradient(110% 60% at 88% 8%, rgba(236,190,80,.26), transparent 60%), radial-gradient(90% 55% at 8% 96%, rgba(236,190,80,.16), transparent 60%), #FFFBF1; }
 #engagement { --accent: #8E5A36; --bg: radial-gradient(110% 60% at 12% 8%, rgba(201,140,106,.18), transparent 60%), radial-gradient(90% 55% at 92% 96%, rgba(197,164,109,.22), transparent 60%), #FCF7EF; }
 #sangeet    { --accent: #9A4E57; --bg: radial-gradient(110% 60% at 88% 8%, rgba(232,210,205,.6), transparent 60%), radial-gradient(90% 55% at 8% 96%, rgba(197,164,109,.18), transparent 60%), var(--ivory); }
-#dj         { --accent: #9A4E57; --bg: radial-gradient(110% 60% at 12% 8%, rgba(232,210,205,.6), transparent 60%), radial-gradient(90% 55% at 92% 96%, rgba(197,164,109,.18), transparent 60%), var(--ivory); }
 #bindayak   { --accent: #5F6F57; --bg: radial-gradient(110% 60% at 88% 8%, rgba(168,181,160,.32), transparent 60%), radial-gradient(90% 55% at 8% 96%, rgba(232,210,205,.35), transparent 60%), var(--ivory); }
-#nikasi     { --accent: #9A4E57; --bg: radial-gradient(110% 60% at 12% 8%, rgba(197,164,109,.2), transparent 60%), radial-gradient(90% 55% at 92% 96%, rgba(232,210,205,.5), transparent 60%), #FFFBF5; }
 #reception  { --accent: #5F6F57; --bg: radial-gradient(110% 60% at 88% 8%, rgba(168,181,160,.28), transparent 60%), radial-gradient(90% 55% at 8% 96%, rgba(197,164,109,.16), transparent 60%), var(--ivory); }
 #phere      { --accent: #8E6F3E; --bg: radial-gradient(90% 50% at 50% 40%, rgba(247,215,155,.22), transparent 65%), radial-gradient(90% 55% at 50% 100%, rgba(232,210,205,.35), transparent 60%), var(--ivory); }
 
@@ -798,7 +808,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-36px); opacity: 0; } }
 @keyframes fall { 0% { transform: translate3d(0, -5vh, 0) rotate(0); } 100% { transform: translate3d(var(--dx), 112vh, 0) rotate(560deg); } }
 @keyframes eq { from { height: 25%; } to { height: 100%; } }
-@keyframes sealPulse { 0%, 100% { box-shadow: 0 5px 12px rgba(120,50,55,.35), 0 0 0 0 rgba(181,100,106,.35); } 50% { box-shadow: 0 5px 12px rgba(120,50,55,.35), 0 0 0 10px rgba(181,100,106,0); } }
+@keyframes sealPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
 @keyframes dialogIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
 
 /* =========================================================================
@@ -1073,7 +1083,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       </span>
       <span class="env-front"></span>
       <span class="env-flap"></span>
-      <span class="env-seal" aria-hidden="true" data-initials>Y&nbsp;S</span>
+      <span class="env-seal" aria-hidden="true"><img src="../images/logo.png" alt="" /></span>
     </button>
     <button class="btn btn-primary" type="button" id="openInviteBtn" autofocus>Open Invitation</button>
     <p class="env-hint" id="envHint" hidden>Soft music will begin when you open the invitation</p>
@@ -1086,9 +1096,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
      TOP BAR
      ========================================================================= -->
 <header class="topbar" id="topbar">
-  <a class="monogram" href="#invitation" data-goto="0" aria-label="Back to the invitation"><span data-groom-initial>Y</span><i>&amp;</i><span data-bride-initial>S</span></a>
+  <a class="monogram" href="#invitation" data-goto="0" aria-label="Back to the invitation"><img src="../images/logo.png" alt="Yash and Somya" /></a>
   <p class="page-indicator" aria-label="Current page">
-    <span class="num"><span id="pageNum">01</span>&thinsp;/&thinsp;<span id="pageTotal">13</span></span>
+    <span class="num"><span id="pageNum">01</span>&thinsp;/&thinsp;<span id="pageTotal">11</span></span>
     <span class="name" id="pageName">Invitation</span>
   </p>
   <div class="topbar-actions">
@@ -1254,7 +1264,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <g transform="translate(70 230)"><path class="twinkle" style="animation-delay:-1.5s" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5Z" fill="#C5A46D"/></g>
         </svg>
         <div class="event-art-photo event-art-photo--pair">
-          <img data-caricature src="../images/yash-mehndi1.png" alt="Yash at the Mehndi ceremony" />
+          <img data-caricature src="../images/yash-mehndi.png" alt="Yash at the Mehndi ceremony" />
         </div>
       </figure>
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="mehndi"></div>
@@ -1369,14 +1379,18 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <circle cx="160" cy="146" r="108" fill="none" stroke="#C5A46D" stroke-width="1.5"/>
           <circle cx="160" cy="146" r="101" fill="none" stroke="#C5A46D" stroke-width=".7" stroke-dasharray="2 4"/>
           <ellipse cx="160" cy="286" rx="78" ry="7" fill="#51483F" opacity=".1"/>
-          <use href="#couple" x="96" y="78" width="128" height="154"/>
-          <!-- engagement rings -->
-          <g fill="none" stroke="#C5A46D" stroke-width="2.2">
-            <circle cx="138" cy="248" r="11"/>
-            <circle cx="182" cy="248" r="11"/>
+          <!-- Couple photo for the Engagement page (background already removed) -->
+          <image class="event-caricature" data-caricature-src="../images/yash-sagai.png" href="../images/yash-sagai.png" x="65" y="10" width="190" height="282" preserveAspectRatio="xMidYMax meet"/>
+          <g class="event-logo-fallback">
+            <use href="#couple" x="96" y="78" width="128" height="154"/>
+            <!-- engagement rings -->
+            <g fill="none" stroke="#C5A46D" stroke-width="2.2">
+              <circle cx="138" cy="248" r="11"/>
+              <circle cx="182" cy="248" r="11"/>
+            </g>
+            <circle cx="138" cy="236" r="3.2" fill="#E8D2CD" stroke="#C5A46D" stroke-width="1"/>
+            <circle cx="182" cy="236" r="3.2" fill="#E8D2CD" stroke="#C5A46D" stroke-width="1"/>
           </g>
-          <circle cx="138" cy="236" r="3.2" fill="#E8D2CD" stroke="#C5A46D" stroke-width="1"/>
-          <circle cx="182" cy="236" r="3.2" fill="#E8D2CD" stroke="#C5A46D" stroke-width="1"/>
           <g fill="#A8B5A0">
             <use href="#leaf" transform="translate(84 222) rotate(160) scale(1.5)"/>
             <use href="#leaf" transform="translate(84 222) rotate(100) scale(1.4)"/>
@@ -1399,13 +1413,13 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="engagement"></div>
     </div>
   </section>
-  <!-- ============ PAGE 6 · SANGEET ============ -->
-  <section class="page event-page" id="sangeet" data-label="Sangeet" data-num="06" aria-labelledby="sangeet-title">
+  <!-- ============ PAGE 6 · SANGEET FOLLOWED BY DJ NIGHT ============ -->
+  <section class="page event-page" id="sangeet" data-label="Sangeet &amp; DJ" data-num="06" aria-labelledby="sangeet-title">
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
       <figure class="event-art reveal" data-event-art="sangeet">
-        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing at their Sangeet beneath twinkling string lights">
+        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing at their Sangeet followed by DJ Night, beneath twinkling string lights">
           <circle cx="160" cy="220" r="150" fill="url(#gHaloBlush)"/>
           <!-- string lights -->
           <path d="M10 30 Q85 95 160 40 Q235 95 310 30" fill="none" stroke="#9C8F80" stroke-width="1"/>
@@ -1445,54 +1459,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="sangeet"></div>
     </div>
   </section>
-  <!-- ============ PAGE 7 · DJ NIGHT ============ -->
-  <section class="page event-page" id="dj" data-label="DJ Night" data-num="07" aria-labelledby="dj-title">
-    <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
-    <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
-    <div class="event event--flip">
-      <figure class="event-art reveal" data-event-art="dj">
-        <svg class="event-art-logo" viewBox="0 0 320 400" role="img" aria-label="Yash and Somya dancing beneath twinkling string lights">
-          <circle cx="160" cy="220" r="150" fill="url(#gHaloBlush)"/>
-          <!-- string lights -->
-          <path d="M10 30 Q85 95 160 40 Q235 95 310 30" fill="none" stroke="#9C8F80" stroke-width="1"/>
-          <g fill="#F6DA9C" style="filter: drop-shadow(0 0 4px #F3CF7E)">
-            <circle class="bulb" cx="40" cy="56" r="4.5"/>
-            <circle class="bulb" cx="70" cy="67" r="4.5" style="animation-delay:-.6s"/>
-            <circle class="bulb" cx="100" cy="69" r="4.5" style="animation-delay:-1.2s"/>
-            <circle class="bulb" cx="130" cy="62" r="4.5" style="animation-delay:-1.8s"/>
-            <circle class="bulb" cx="190" cy="62" r="4.5" style="animation-delay:-.3s"/>
-            <circle class="bulb" cx="220" cy="69" r="4.5" style="animation-delay:-.9s"/>
-            <circle class="bulb" cx="250" cy="67" r="4.5" style="animation-delay:-1.5s"/>
-            <circle class="bulb" cx="280" cy="56" r="4.5" style="animation-delay:-2.1s"/>
-          </g>
-          <ellipse cx="160" cy="390" rx="118" ry="9" fill="#51483F" opacity=".1"/>
-          <!-- Couple photo for the DJ page (background already removed) -->
-          <image class="event-caricature" data-caricature-src="../images/yash-dj.png" href="../images/yash-dj.png" x="30" y="74" width="260" height="319" preserveAspectRatio="xMidYMax meet"/>
-          <g class="event-logo-fallback">
-            <use href="#couple" x="70" y="100" width="180" height="216"/>
-          </g>
-          <!-- music notes -->
-          <g transform="translate(22 170)"><g class="drift" fill="#9A4E57" stroke="#9A4E57" stroke-width="1.6">
-            <path d="M0 0 V-24 L16 -28 V-4" fill="none"/><ellipse cx="-3.5" cy="0" rx="4.5" ry="3.4" stroke="none"/><ellipse cx="12.5" cy="-4" rx="4.5" ry="3.4" stroke="none"/>
-          </g></g>
-          <g transform="translate(300 150)"><g class="drift" style="animation-delay:-2s" fill="#C5A46D" stroke="#C5A46D" stroke-width="1.6">
-            <path d="M0 0 V-22 Q7 -16 11 -12" fill="none"/><ellipse cx="-3.5" cy="0" rx="4.5" ry="3.4" stroke="none"/>
-          </g></g>
-          <g transform="translate(296 250)"><g class="drift" style="animation-delay:-3.5s" fill="#B5646A" stroke="#B5646A" stroke-width="1.4">
-            <path d="M0 0 V-16" fill="none"/><ellipse cx="-3" cy="0" rx="3.6" ry="2.8" stroke="none"/>
-          </g></g>
-          <!-- sparkles -->
-          <g transform="translate(24 250)"><path class="twinkle" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2Z" fill="#C5A46D"/></g>
-          <g transform="translate(160 22)"><path class="twinkle" style="animation-delay:-1.6s" d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5Z" fill="#C5A46D"/></g>
-          <g transform="translate(70 110)"><path class="twinkle" style="animation-delay:-.8s" d="M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3Z" fill="#B5646A"/></g>
-          <use href="#bloom" transform="translate(18 384) scale(.8)"/><use href="#bloom" transform="translate(302 384) scale(.8)"/>
-        </svg>
-      </figure>
-      <div class="event-copy reveal" style="--delay:.15s" data-event-copy="dj"></div>
-    </div>
-  </section>
-  <!-- ============ PAGE 8 · BINDAYAK ============ -->
-  <section class="page event-page" id="bindayak" data-label="Bindayak" data-num="08" aria-labelledby="bindayak-title">
+  <!-- ============ PAGE 7 · BINDAYAK ============ -->
+  <section class="page event-page" id="bindayak" data-label="Bindayak" data-num="07" aria-labelledby="bindayak-title">
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
@@ -1529,77 +1497,13 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="bindayak"></div>
     </div>
   </section>
-  <!-- ============ PAGE 9 · NIKASI ============ -->
-  <section class="page event-page" id="nikasi" data-label="Nikasi" data-num="09" aria-labelledby="nikasi-title">
-    <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
-    <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
-    <div class="event event--flip">
-      <figure class="event-art reveal" data-event-art="nikasi">
-        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="The groom wearing a floral sehra rides a decorated white horse">
-          <circle cx="160" cy="160" r="135" fill="url(#gHaloGold)"/>
-          <path d="M20 20 Q160 70 300 20" fill="none" stroke="#FFF6E6" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 9"/>
-          <path d="M20 20 Q160 70 300 20" fill="none" stroke="#E7B850" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 9" stroke-dashoffset="4.5"/>
-          <g fill="#E8D2CD">
-            <ellipse class="drift" cx="40" cy="90" rx="5" ry="2.6"/><ellipse class="drift" style="animation-delay:-2s" cx="286" cy="110" rx="5" ry="2.6"/>
-            <ellipse class="drift" style="animation-delay:-3s" cx="60" cy="160" rx="4" ry="2.2"/><ellipse class="drift" style="animation-delay:-1s" cx="270" cy="170" rx="4" ry="2.2"/>
-          </g>
-          <ellipse cx="164" cy="272" rx="112" ry="8" fill="#51483F" opacity=".09"/>
-          <!-- horse -->
-          <g fill="#FDF8EF" stroke="#CDBB9C" stroke-width="1.2" stroke-linejoin="round">
-            <path d="M92 142 Q64 152 68 206 Q80 172 98 160Z" fill="#EBDFCB"/>
-            <path d="M104 172 L98 262 H110 L118 176Z"/>
-            <path d="M126 176 L128 262 H140 L140 176Z"/>
-            <path d="M188 176 L186 262 H198 L202 174Z"/>
-            <path d="M210 172 L218 262 H230 L224 168Z"/>
-            <path d="M90 150 Q92 120 130 118 L200 116 Q232 116 236 146 Q238 178 206 182 L120 184 Q90 182 90 150Z"/>
-            <path d="M200 126 Q214 90 236 66 L258 82 Q246 112 234 150Z"/>
-            <path d="M236 66 Q246 52 262 58 L290 92 Q294 103 284 105 L264 99 Q252 97 246 86Z"/>
-            <path d="M244 60 L246 45 L254 57Z"/>
-          </g>
-          <g fill="#C5A46D"><path d="M97 260 h14 v5 h-14z"/><path d="M127 260 h14 v5 h-14z"/><path d="M185 260 h14 v5 h-14z"/><path d="M217 260 h14 v5 h-14z"/></g>
-          <path d="M206 120 Q216 92 236 70" fill="none" stroke="#E8D2CD" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="268" cy="74" r="2.2" fill="#51483F"/>
-          <path d="M246 66 L262 70 M264 99 L270 78 L262 70" fill="none" stroke="#C5A46D" stroke-width="1.4"/>
-          <path d="M250 56 Q258 36 248 24 Q248 40 244 54Z" fill="#E8D2CD" stroke="#C5A46D" stroke-width=".8"/>
-          <path d="M210 118 Q226 134 244 108" fill="none" stroke="#E7B850" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 6.5"/>
-          <!-- saddle cloth -->
-          <path d="M118 116 L198 114 L202 176 Q160 196 114 178Z" fill="#E8D2CD" stroke="#C5A46D" stroke-width="1.2"/>
-          <path d="M116 170 Q160 188 201 168" fill="none" stroke="#C5A46D" stroke-width="2" stroke-dasharray="0 5" stroke-linecap="round"/>
-          <path d="M122 126 L194 124" fill="none" stroke="#C5A46D" stroke-width="1"/>
-          <circle cx="158" cy="150" r="9" fill="none" stroke="#C5A46D" stroke-width="1.2"/><circle cx="158" cy="150" r="3" fill="#C5A46D"/>
-          <!-- groom -->
-          <path d="M146 56 Q134 76 138 98 Q144 80 150 62Z" fill="#AD5B63"/>
-          <path d="M150 116 L148 166 H158 L162 116Z" fill="#F3EADB" stroke="#D9C9AE" stroke-width=".8"/>
-          <path d="M146 165 H160 Q163 172 156 172 H143Z" fill="#C5A46D"/>
-          <path d="M154 70 h8 v12 h-8z" fill="#DDAE8C"/>
-          <path d="M140 122 Q138 86 158 80 Q178 86 176 122Z" fill="url(#gSherwani)" stroke="#D9C9AE" stroke-width=".9"/>
-          <path d="M158 84 V122" stroke="#C5A46D" stroke-width="1"/>
-          <path d="M147 84 Q158 112 169 84" fill="none" stroke="#E7B850" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 5"/>
-          <path d="M170 92 Q186 102 198 98 L198 106 Q184 110 166 104Z" fill="url(#gSherwani)" stroke="#D9C9AE" stroke-width=".8"/>
-          <circle cx="201" cy="102" r="4.2" fill="#EBC4A2"/>
-          <path d="M201 102 Q230 96 262 80" fill="none" stroke="#C5A46D" stroke-width="1"/>
-          <circle cx="158" cy="62" r="13" fill="#EBC4A2"/>
-          <path d="M144 60 Q142 42 158 38 Q174 42 172 60 Q164 54 158 55 Q152 54 144 60Z" fill="url(#gTurban)"/>
-          <path d="M146 54 Q158 46 170 54" fill="none" stroke="#C5A46D" stroke-width="1.2"/>
-          <path d="M159 42 Q166 28 160 19 Q160 30 156 40Z" fill="#FFFCF6" stroke="#C5A46D" stroke-width=".7"/>
-          <circle cx="158" cy="46" r="2.6" fill="#C5A46D"/>
-          <!-- sehra (floral veil) -->
-          <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 3.6">
-            <path d="M149 58 V77" stroke="#FFFCF6"/><path d="M153.5 58 V79" stroke="#E7B850"/><path d="M158 58 V80" stroke="#FFFCF6"/>
-            <path d="M162.5 58 V79" stroke="#E7B850"/><path d="M167 58 V77" stroke="#FFFCF6"/>
-          </g>
-        </svg>
-      </figure>
-      <div class="event-copy reveal" style="--delay:.15s" data-event-copy="nikasi"></div>
-    </div>
-  </section>
-  <!-- ============ PAGE 10 · VARMALA &amp; RECEPTION ============ -->
-  <section class="page event-page" id="reception" data-label="Varmala" data-num="10" aria-labelledby="reception-title">
+  <!-- ============ PAGE 8 · NIKASI &amp; VARMALA RECEPTION ============ -->
+  <section class="page event-page" id="reception" data-label="Nikasi &amp; Reception" data-num="08" aria-labelledby="nikasi-title">
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
       <figure class="event-art reveal" data-event-art="reception">
-        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="Yash and Somya at their reception, framed by a golden floral hoop">
+        <svg class="event-art-logo" viewBox="0 0 320 300" role="img" aria-label="Yash and Somya at their Nikasi, Varmala and Reception, framed by a golden floral hoop">
           <circle cx="160" cy="150" r="135" fill="url(#gHaloSage)"/>
           <circle cx="160" cy="146" r="108" fill="#FFFCF6" opacity=".7"/>
           <circle cx="160" cy="146" r="108" fill="none" stroke="#C5A46D" stroke-width="1.5"/>
@@ -1632,8 +1536,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="reception"></div>
     </div>
   </section>
-  <!-- ============ PAGE 11 · PHERE ============ -->
-  <section class="page event-page" id="phere" data-label="Phere" data-num="11" aria-labelledby="phere-title">
+  <!-- ============ PAGE 9 · PHERE ============ -->
+  <section class="page event-page" id="phere" data-label="Phere" data-num="09" aria-labelledby="phere-title">
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event event--flip">
@@ -1685,8 +1589,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
       <div class="event-copy reveal" style="--delay:.15s" data-event-copy="phere"></div>
     </div>
   </section>
-  <!-- ============ PAGE 12 · VENUES ============ -->
-  <section class="page event-page" id="venues" data-label="Venues" data-num="12" aria-labelledby="venues-title">
+  <!-- ============ PAGE 10 · VENUES ============ -->
+  <section class="page event-page" id="venues" data-label="Venues" data-num="10" aria-labelledby="venues-title">
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="closing-stack">
@@ -1719,7 +1623,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
         <p class="thanks">Thank you for the love, laughter and blessings you bring into our lives. We can’t wait to celebrate with you.</p>
         <p class="signoff">
           <span class="script">With warm compliments</span>
-          <span class="names-sm">Rajeev - Devrah Bohra</span>
+          <span class="names-sm">Rajeev - Devraj Bohra</span>
           <span class="signoff-addr">(Lakhna Wale)</span>
           <span class="signoff-addr">66, 71, Milap Nagar</span>
         </p>
@@ -1728,8 +1632,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     </div>
   </section>
 
-  <!-- ============ PAGE 13 · HERE TO HELP ============ -->
-  <section class="page event-page" id="help" data-label="Here to Help" data-num="13" aria-labelledby="help-title">
+  <!-- ============ PAGE 11 · HERE TO HELP ============ -->
+  <section class="page event-page" id="help" data-label="Here to Help" data-num="11" aria-labelledby="help-title">
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="help-wrap">
@@ -1968,7 +1872,8 @@ const WEDDING_CONFIG = {
     },
     {
       id: "sangeet",
-      title: "Sangeet Night",
+      title: "Sangeet followed by DJ Night",
+      heading: ["Sangeet", "followed by DJ night"],
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
@@ -1976,19 +1881,7 @@ const WEDDING_CONFIG = {
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
       venueId: "venue-jan19-20",
-      caption: "An evening of music, laughter, and unforgettable memories."
-    },
-    {
-      id: "dj",
-      title: "DJ Night",
-      date: "2027-01-19",
-      displayDate: "19 January 2027",
-      dayLabel: "Day Two · Tuesday",
-      time: "11:15 PM onwards",
-      venue: "Umrao, Majestic Resort",
-      venueAddress: "Kesar Chauraha",
-      venueId: "venue-jan19-20",
-      caption: "The night continues with music, lights, and celebration."
+      caption: "An evening of music, laughter, and unforgettable memories, followed by DJ Night."
     },
     {
       id: "bindayak",
@@ -2004,6 +1897,7 @@ const WEDDING_CONFIG = {
     },
     {
       id: "nikasi",
+      pageId: "reception",
       title: "Nikasi",
       date: "2027-01-20",
       displayDate: "20 January 2027",
@@ -2011,8 +1905,7 @@ const WEDDING_CONFIG = {
       time: "5:00 PM",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
-      venueId: "venue-jan19-20",
-      caption: "The groom sets out, with blessings, music, and celebration."
+      venueId: "venue-jan19-20"
     },
     {
       id: "reception",
@@ -2024,7 +1917,8 @@ const WEDDING_CONFIG = {
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
       venueId: "venue-jan19-20",
-      caption: "Garlands exchanged, and a joyful celebration of love, laughter, and a lifetime together."
+      caption: "Garlands exchanged, and a joyful celebration of love, laughter, and a lifetime together.",
+      partsFrom: ["nikasi", "reception"]
     },
     {
       id: "phere",
@@ -2062,7 +1956,7 @@ const WEDDING_CONFIG = {
   // "Here to Help" (last page). Mobile numbers with country code, e.g. "+91 98765 43210".
   // Entries still showing ADD_ (or without a number) are hidden.
   helpContacts: [
-    { name: "ADD_HELP_NAME", phone: "ADD_HELP_PHONE" }
+    { name: "Devraj Jain", phone: "+919929620004" }
   ],
 
   // Greeting copy per ?style= value. {name} = guest, {couple} = "Yash & Somya".
@@ -2251,9 +2145,6 @@ const WEDDING_CONFIG = {
     setText("[data-bride]", CFG.couple.bride);
     setText("[data-groom-parents]", `(${CFG.couple.groomParents})`);
     setText("[data-bride-parents]", `(${CFG.couple.brideParents})`);
-    setText("[data-groom-initial]", CFG.couple.groom.charAt(0));
-    setText("[data-bride-initial]", CFG.couple.bride.charAt(0));
-    setText("[data-initials]", `${CFG.couple.groom.charAt(0)}\u00A0${CFG.couple.bride.charAt(0)}`);
     setText("[data-display-dates]", CFG.displayDates);
     setText("[data-countdown-label]", CFG.countdownLabel);
   }
@@ -2402,13 +2293,29 @@ const WEDDING_CONFIG = {
       time.dateTime = ev.date;
       date.appendChild(time);
       frag.appendChild(date);
-      const h = el("h2", "event-title", ev.title);
-      h.id = `${ev.id}-title`;
-      h.tabIndex = -1;
-      frag.appendChild(h);
-      frag.appendChild(el("p", "event-time", ev.time));
-      frag.appendChild(cloneTemplate("tpl-divider"));
-      frag.appendChild(el("p", "event-caption", `“${ev.caption}”`));
+      const parts = Array.isArray(ev.partsFrom) && ev.partsFrom.length
+        ? ev.partsFrom.map((id) => CFG.events.find((item) => item.id === id)).filter(Boolean)
+        : [ev];
+      parts.forEach((part, i) => {
+        const block = parts.length > 1 ? el("div", "event-part") : frag;
+        const h = el("h2", "event-title");
+        if (Array.isArray(part.heading) && part.heading.length) {
+          part.heading.forEach((line, lineIndex) => {
+            if (lineIndex === 0) h.appendChild(document.createTextNode(cleanText(line, 80)));
+            else h.appendChild(el("span", "event-title-sub", cleanText(line, 80)));
+          });
+        } else {
+          h.textContent = part.title;
+        }
+        h.id = `${part.id}-title`;
+        h.tabIndex = -1;
+        block.appendChild(h);
+        const times = Array.isArray(part.times) && part.times.length ? part.times : [part.time];
+        times.forEach((t) => block.appendChild(el("p", "event-time", cleanText(t, 80))));
+        block.appendChild(cloneTemplate("tpl-divider"));
+        if (part.caption) block.appendChild(el("p", "event-caption", `“${part.caption}”`));
+        if (block !== frag) frag.appendChild(block);
+      });
       if (ev.venue || ev.venueAddress) {
         const box = el("button", "venue event-venue");
         box.type = "button";
@@ -2587,7 +2494,7 @@ const WEDDING_CONFIG = {
         day.appendChild(dayEvents);
         list.appendChild(day);
       }
-      const target = document.getElementById(ev.id);
+      const target = document.getElementById(ev.pageId || ev.id);
       const found = target ? pages.indexOf(target.closest(".page")) : -1;
       const idx = found < 0 ? 0 : found;
       const li = el("li");
