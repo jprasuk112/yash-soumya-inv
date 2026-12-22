@@ -538,6 +538,7 @@ a { color: inherit; }
 }
 
 /* Venue card */
+.event-venue { margin-top: 22px; }
 .venue {
   max-width: 430px; margin: 26px auto 0; padding: 18px 20px;
   display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start;
@@ -744,7 +745,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .tl-item:hover::before, .tl-item:focus-visible::before { background: var(--gold); }
 .tl-time { grid-column: 1; font: 600 .68rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
 .tl-title { grid-column: 1; margin-top: 2px; font: 500 1.2rem/1.25 var(--serif); }
-.tl-arrow { grid-column: 2; grid-row: 1 / span 2; width: 16px; height: 16px; color: var(--gold); transition: transform .25s; }
+.tl-venue { grid-column: 1; margin-top: 2px; font: 400 .78rem/1.35 var(--serif); color: var(--ink-soft); }
+.tl-arrow { grid-column: 2; grid-row: 1 / span 3; width: 16px; height: 16px; color: var(--gold); transition: transform .25s; }
 .tl-item:hover .tl-arrow { transform: translateX(3px); }
 
 /* =========================================================================
@@ -1888,7 +1890,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-18",
       displayDate: "18 January 2027",
       dayLabel: "Day One · Monday",
-      time: "12:15 PM onwards · Fort - Jashn, Malviya Nagar",
+      time: "12:15 PM onwards",
+      venue: "Fort - Jashn",
+      venueAddress: "Malviya Nagar",
       caption: "Painting our hands with love, laughter, and the colours of new beginnings."
     },
     {
@@ -1897,7 +1901,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-18",
       displayDate: "18 January 2027",
       dayLabel: "Day One · Monday",
-      time: "7:00 PM onwards · Fort - Jashn, Malviya Nagar",
+      time: "7:00 PM onwards",
+      venue: "Fort - Jashn",
+      venueAddress: "Malviya Nagar",
       caption: "Celebrating family, blessings, and beautiful traditions."
     },
     {
@@ -1906,7 +1912,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
-      time: "11:15 AM · Majestic Resort",
+      time: "11:15 AM",
+      venue: "Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "A little sunshine, a little laughter, and lots of love."
     },
     {
@@ -1915,7 +1923,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
-      time: "5:15 PM · Umrao, Majestic Resort",
+      time: "5:15 PM",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "Two families, one promise, and the beginning of forever."
     },
     {
@@ -1924,7 +1934,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
-      time: "7:15 PM onwards · Umrao, Majestic Resort",
+      time: "7:15 PM onwards",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "An evening of music, laughter, and unforgettable memories."
     },
     {
@@ -1933,7 +1945,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
-      time: "11:15 PM onwards · Umrao, Majestic Resort",
+      time: "11:15 PM onwards",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "The night continues with music, lights, and celebration."
     },
     {
@@ -1942,7 +1956,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-20",
       displayDate: "20 January 2027",
       dayLabel: "Day Three · Wednesday",
-      time: "9:30 AM · Umrao, Majestic Resort",
+      time: "9:30 AM",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "Beginning the wedding day with blessings and gratitude."
     },
     {
@@ -1951,7 +1967,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-20",
       displayDate: "20 January 2027",
       dayLabel: "Day Three · Wednesday",
-      time: "5:00 PM · Umrao, Majestic Resort",
+      time: "5:00 PM",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "The groom sets out, with blessings, music, and celebration."
     },
     {
@@ -1960,7 +1978,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-20",
       displayDate: "20 January 2027",
       dayLabel: "Day Three · Wednesday",
-      time: "8:00 PM onwards · Umrao, Majestic Resort",
+      time: "8:00 PM onwards",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "Garlands exchanged, and a joyful celebration of love, laughter, and a lifetime together."
     },
     {
@@ -1969,7 +1989,9 @@ const WEDDING_CONFIG = {
       date: "2027-01-20",
       displayDate: "20 January 2027",
       dayLabel: "Day Three · Wednesday",
-      time: "11:15 PM · Umrao, Majestic Resort",
+      time: "11:15 PM",
+      venue: "Umrao, Majestic Resort",
+      venueAddress: "Kesar Chauraha",
       caption: "Two hearts, seven sacred promises, and one beautiful forever."
     }
   ],
@@ -2342,6 +2364,16 @@ const WEDDING_CONFIG = {
       frag.appendChild(el("p", "event-time", ev.time));
       frag.appendChild(cloneTemplate("tpl-divider"));
       frag.appendChild(el("p", "event-caption", `“${ev.caption}”`));
+      if (ev.venue || ev.venueAddress) {
+        const box = el("div", "venue event-venue");
+        box.appendChild(cloneTemplate("tpl-pin"));
+        const info = el("div", "venue-info");
+        info.appendChild(el("p", "venue-label", "Venue"));
+        if (ev.venue) info.appendChild(el("p", "venue-name", ev.venue));
+        if (ev.venueAddress) info.appendChild(el("p", "venue-address", ev.venueAddress));
+        box.appendChild(info);
+        frag.appendChild(box);
+      }
       const colors = ev.theme && Array.isArray(ev.theme.colors)
         ? ev.theme.colors.filter((c) => c && c.name && /^#[0-9a-f]{3,8}$/i.test(c.hex || ""))
         : [];
@@ -2473,6 +2505,7 @@ const WEDDING_CONFIG = {
       b.type = "button";
       b.appendChild(el("span", "tl-time", ev.time));
       b.appendChild(el("span", "tl-title", ev.title));
+      if (ev.venue) b.appendChild(el("span", "tl-venue", ev.venueAddress ? `${ev.venue}, ${ev.venueAddress}` : ev.venue));
       b.insertAdjacentHTML("beforeend", ARROW);
       b.lastElementChild.classList.add("tl-arrow");
       b.addEventListener("click", () => { closeDialog($("#eventsDialog")); goTo(idx); });
