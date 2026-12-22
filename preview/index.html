@@ -152,7 +152,7 @@ a { color: inherit; }
 .envelope-screen {
   position: fixed; inset: 0; z-index: 200;
   display: grid; place-items: center;
-  padding: 24px 20px;
+  padding: 24px 20px calc(36px + env(safe-area-inset-bottom));
   overflow: auto;
   background:
     radial-gradient(70% 50% at 50% 35%, rgba(232, 210, 205, .5), transparent 70%),
@@ -224,6 +224,20 @@ a { color: inherit; }
 .envelope-screen.is-opening .env-flap { transform: rotateX(180deg); z-index: 0; }
 .envelope-screen.is-opening .env-card { transform: translateY(-58%); }
 .env-hint { font-size: .74rem; color: var(--ink-soft); letter-spacing: .04em; }
+@media (max-height: 760px) {
+  .envelope-screen {
+    place-items: start center;
+    padding: 12px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+  .env-content { gap: 6px; }
+  .env-salutation { font-size: clamp(1.55rem, 6vw, 2.1rem); }
+  .env-title { font-size: clamp(1.2rem, 4.2vw, 1.55rem); }
+  .env-note { font-size: 1rem; }
+  .envelope {
+    width: min(74vw, 290px, calc((100svh - 228px) * 1.5));
+    margin: 12px 0 8px;
+  }
+}
 
 /* =========================================================================
    5. TOP BAR, PROGRESS, FLOATING CONTROLS
@@ -330,6 +344,24 @@ a { color: inherit; }
   transition: opacity .35s, transform .35s var(--ease);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.powered-by {
+  position: fixed;
+  left: 50%;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 210;
+  margin: 0;
+  transform: translateX(-50%);
+  font: 500 .58rem/1 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.powered-by:hover,
+.powered-by:focus-visible { color: var(--gold-deep); }
 
 /* =========================================================================
    6. PAGES (shared)
@@ -1807,6 +1839,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     </form>
   </div>
 </dialog>
+
+<a class="powered-by" href="https://praviinvite.online" target="_blank" rel="noopener noreferrer">Powered by Praviinvite</a>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
