@@ -20,6 +20,9 @@
     html.is-locked { overflow: auto !important; }
     .envelope-screen, .chrome, .topbar-actions { display: none !important; }
     .reveal { opacity: 1 !important; transform: none !important; }
+    .save-date-under { -webkit-mask-image: none !important; mask-image: none !important; }
+    .save-date-extras { opacity: 1 !important; pointer-events: auto !important; }
+    .save-date-hint, .save-date-skip { display: none !important; }
   </style>
 </noscript>
 
@@ -464,6 +467,231 @@ a { color: inherit; }
 .salutation { font-family: var(--salutation); font-size: clamp(1.8rem, 6vw, 2.3rem); line-height: 1.15; color: var(--gold-deep); }
 .greeting-line { font: 400 1.18rem/1.5 var(--serif); margin-top: 4px; }
 
+/* Save the date — swipe scrubs a torn-paper roll, then the date appears */
+.save-date {
+  max-width: 420px;
+  margin: 22px auto 0;
+  text-align: center;
+}
+.save-date-title {
+  margin: 4px 0 18px;
+  font: 500 clamp(1.55rem, 5.4vw, 1.9rem)/1.1 var(--serif);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.save-date-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #f4ead8;
+  border: 1px solid rgba(142, 111, 62, .32);
+  box-shadow: 0 10px 32px rgba(81, 72, 63, .14), inset 0 0 0 1px rgba(255,255,255,.35);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+.save-date-card.is-dragging { cursor: grabbing; }
+.save-date-video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.save-date-under,
+.save-date-extras {
+  position: absolute; inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.save-date-under {
+  --ss-edge: -16%;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 var(--ss-edge), transparent var(--ss-edge));
+  mask-image: linear-gradient(to right, #000 0, #000 var(--ss-edge), transparent var(--ss-edge));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.save-date.is-revealed .save-date-under {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.save-date-extras {
+  --extras: 0;
+  opacity: var(--extras);
+}
+.save-date.is-revealed .save-date-extras { pointer-events: auto; }
+.save-date-day,
+.save-date-when,
+.save-date-note {
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  padding: 0 10px;
+  margin: 0;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.save-date-day { top: 15%; }
+.save-date-when { top: 45.5%; }
+.save-date-note { top: 62%; }
+.save-date-day {
+  font: 500 .78rem/1.3 var(--sans);
+  letter-spacing: .22em;
+  text-indent: .22em;
+  text-transform: uppercase;
+  color: #8E6F3E;
+}
+.save-date-when,
+.save-date-note {
+  color: #f0e6d1;
+  text-shadow:
+    0 -1px 1px rgba(46, 6, 12, .72),
+    0 1px 0 rgba(255, 251, 242, .20),
+    0 2px 4px rgba(28, 4, 8, .5);
+}
+.save-date-when {
+  font: 500 clamp(1.7rem, 6.4vw, 2.25rem)/1.1 var(--serif);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.save-date-note {
+  font: italic 400 1.15rem/1.2 var(--serif);
+}
+.save-date-hint {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity .5s ease;
+}
+.save-date-hint-label {
+  font: 600 .72rem/1.3 var(--sans);
+  letter-spacing: .26em;
+  text-indent: .26em;
+  text-transform: uppercase;
+  color: rgba(104, 74, 38, .95);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 252, 244, .55);
+  animation: saveDateHintPulse 2.6s ease-in-out infinite;
+}
+@keyframes saveDateHintPulse {
+  0%, 100% { opacity: .62; letter-spacing: .26em; }
+  50% { opacity: 1; letter-spacing: .30em; }
+}
+.save-date-hint-gesture {
+  display: block;
+  width: 78px;
+  height: auto;
+  overflow: visible;
+}
+.save-date-hint-gesture g {
+  fill: none;
+  stroke: rgba(112, 82, 44, .85);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.save-date-hint-ring { opacity: .5; }
+.save-date-hint-dot { fill: rgba(112, 82, 44, .9); stroke: none; }
+.save-date-hint-touch {
+  animation: saveDateHintSwipe 2.6s cubic-bezier(.45, 0, .25, 1) infinite;
+}
+@keyframes saveDateHintSwipe {
+  0% { transform: translateX(0); opacity: 0; }
+  14% { transform: translateX(2px); opacity: 1; }
+  68% { transform: translateX(23px); opacity: 1; }
+  86%, 100% { transform: translateX(26px); opacity: 0; }
+}
+.save-date-hint-chevrons path {
+  opacity: .28;
+  animation: saveDateHintChev 2.6s ease-in-out infinite;
+}
+.save-date-hint-chevrons path:nth-child(2) { animation-delay: .18s; }
+@keyframes saveDateHintChev {
+  0%, 42%, 100% { opacity: .24; }
+  64% { opacity: 1; }
+}
+.save-date.is-started .save-date-hint,
+.save-date.is-revealed .save-date-hint {
+  opacity: 0;
+  visibility: hidden;
+  animation: none;
+  transition: none;
+}
+.save-date-skip {
+  display: none;
+  margin: 18px auto 0;
+  padding: 9px 22px;
+  background: transparent;
+  border: 1px solid rgba(142, 111, 62, .45);
+  border-radius: 20px;
+  font: 500 .68rem/1 var(--sans);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  cursor: pointer;
+}
+.save-date.is-offer-skip .save-date-skip { display: block; }
+.save-date.is-revealed .save-date-skip { display: none; }
+.save-date-cal {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 20px;
+  background: transparent;
+  border: 1px solid rgba(142, 111, 62, .45);
+  border-radius: 22px;
+  font: 500 .62rem/1 var(--sans);
+  letter-spacing: .18em;
+  text-indent: .18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  cursor: pointer;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.save-date.is-revealed .save-date-cal { pointer-events: auto; }
+.save-date-cal:hover {
+  border-color: rgba(142, 111, 62, .85);
+  background: rgba(197, 164, 109, .08);
+}
+.save-date-cal svg {
+  width: 14px; height: 14px; flex: 0 0 auto;
+  stroke: currentColor; fill: none; stroke-width: 1.3;
+}
+@media (max-width: 479px) {
+  .save-date-when { font-size: 1.55rem; letter-spacing: .08em; }
+  .save-date-note { font-size: 1rem; }
+  .save-date-day { font-size: .68rem; letter-spacing: .16em; text-indent: .16em; }
+  .save-date-cal { font-size: .56rem; letter-spacing: .12em; text-indent: .12em; padding: 8px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .save-date-hint { opacity: .85; }
+  .save-date-hint-label,
+  .save-date-hint-touch,
+  .save-date-hint-chevrons path { animation: none; }
+  .save-date-hint-chevrons path { opacity: .7; }
+}
+
 /* Countdown */
 .countdown-wrap { margin-top: 24px; }
 .cd-caption { font: 500 .62rem/1.5 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--ink-soft); }
@@ -615,6 +843,12 @@ button.event-venue:hover { border-color: var(--gold-deep); }
   font-size: .48em;
   line-height: 1.15;
   letter-spacing: .03em;
+}
+.event-after-time {
+  margin: 12px 0 0;
+  font: 500 clamp(1.15rem, 3.6vw, 1.45rem)/1.25 var(--serif);
+  letter-spacing: .04em;
+  color: var(--ink);
 }
 .event-part + .event-part { margin-top: 22px; }
 .event-part .event-title { font-size: clamp(2rem, 7vw, 2.9rem); }
@@ -1197,6 +1431,41 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <p class="greeting-line" data-greeting>You are warmly invited to celebrate the wedding of Yash &amp; Somya.</p>
         </div>
 
+        <div class="save-date reveal" style="--delay:.12s" data-save-date>
+          <p class="kicker">Mark your calendar</p>
+          <h2 class="save-date-title">Save the Date</h2>
+          <div class="save-date-card" data-reveal-card>
+            <video class="save-date-video" data-reveal-video muted playsinline preload="auto" draggable="false" aria-label="Swipe to unroll the paper and reveal the wedding date">
+              <source src="../video/save-date-roll.mp4" type="video/mp4" />
+            </video>
+            <div class="save-date-under" data-reveal-under>
+              <p class="save-date-when">20 Jan 2027</p>
+              <p class="save-date-note">Wedding celebrations</p>
+            </div>
+            <div class="save-date-extras" data-reveal-extras>
+              <p class="save-date-day">Wednesday</p>
+              <button class="save-date-cal" type="button" data-add-calendar>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"></rect><path d="M3.5 9.5h17M8 3v4M16 3v4"></path></svg>
+                Add to calendar
+              </button>
+            </div>
+            <div class="save-date-hint" aria-hidden="true">
+              <svg class="save-date-hint-gesture" viewBox="0 0 72 24">
+                <g class="save-date-hint-chevrons">
+                  <path d="M50 7.5 L55.5 12 L50 16.5"></path>
+                  <path d="M59 7.5 L64.5 12 L59 16.5"></path>
+                </g>
+                <g class="save-date-hint-touch">
+                  <circle class="save-date-hint-ring" cx="13" cy="12" r="8.5"></circle>
+                  <circle class="save-date-hint-dot" cx="13" cy="12" r="3.4"></circle>
+                </g>
+              </svg>
+              <span class="save-date-hint-label">Swipe to reveal</span>
+            </div>
+          </div>
+          <button class="save-date-skip" type="button" data-reveal-skip>Reveal the date</button>
+        </div>
+
         <div class="countdown-wrap reveal" style="--delay:.15s" data-countdown-wrap>
           <p class="cd-caption" data-countdown-label>Until the Wedding Day · 20 Jan 2027</p>
           <div class="countdown" role="timer" aria-label="Time remaining until the wedding day">
@@ -1217,14 +1486,14 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   </section>
 
   <!-- ============ PAGE 2 · MEHNDI ============ -->
-  <section class="page event-page" id="mehndi" data-label="Mehndi" data-num="02" aria-labelledby="mehndi-title">
+  <section class="page event-page" id="mehndi" data-label="Mehandi" data-num="02" aria-labelledby="mehndi-title">
     <svg class="corner corner--tl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--br" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
       <figure class="event-art reveal" data-event-art="mehndi">
-        <svg class="event-art-logo" viewBox="0 0 320 430" role="img" aria-label="Yash at the Mehndi ceremony, framed by a gold jaali arch, florals, diyas, and henna cones">
+        <svg class="event-art-logo" viewBox="0 0 320 430" role="img" aria-label="Yash at the Mehandi ceremony, framed by a gold jaali arch, florals, diyas, and henna cones">
           <defs>
             <clipPath id="mehndiArchClip">
               <path d="M40 372 V156 C40 74 90 24 160 24 C230 24 280 74 280 156 V372 Z"/>
@@ -1462,7 +1731,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <circle cx="160" cy="146" r="108" fill="none" stroke="#C5A46D" stroke-width="1.5"/>
           <circle cx="160" cy="146" r="101" fill="none" stroke="#C5A46D" stroke-width=".7" stroke-dasharray="2 4"/>
           <ellipse cx="160" cy="286" rx="78" ry="7" fill="#51483F" opacity=".1"/>
-          <!-- Couple photo for the Engagement page (background already removed) -->
+          <!-- Couple photo for the Engagement page -->
           <image class="event-caricature" data-caricature-src="../images/yash-sagai.png" href="../images/yash-sagai.png" x="65" y="10" width="190" height="282" preserveAspectRatio="xMidYMax meet"/>
           <g class="event-logo-fallback">
             <use href="#couple" x="96" y="78" width="128" height="154"/>
@@ -1497,7 +1766,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
     </div>
   </section>
   <!-- ============ PAGE 6 · SANGEET FOLLOWED BY DJ NIGHT ============ -->
-  <section class="page event-page" id="sangeet" data-label="Sangeet &amp; DJ" data-num="06" aria-labelledby="sangeet-title">
+  <section class="page event-page" id="sangeet" data-label="Sangeet" data-num="06" aria-labelledby="sangeet-title">
     <svg class="corner corner--tr" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <svg class="corner corner--bl" viewBox="0 0 220 220" aria-hidden="true"><use href="#floral-corner" width="220" height="220"/></svg>
     <div class="event">
@@ -1907,7 +2176,7 @@ const WEDDING_CONFIG = {
   events: [
     {
       id: "mehndi",
-      title: "Mehndi Ceremony",
+      title: "Mehandi Ceremony",
       date: "2027-01-18",
       displayDate: "18 January 2027",
       dayLabel: "Day One · Monday",
@@ -1955,12 +2224,12 @@ const WEDDING_CONFIG = {
     },
     {
       id: "sangeet",
-      title: "Sangeet followed by DJ Night",
-      heading: ["Sangeet", "followed by DJ night"],
+      title: "Sangeet",
       date: "2027-01-19",
       displayDate: "19 January 2027",
       dayLabel: "Day Two · Tuesday",
       time: "7:15 PM onwards",
+      afterTime: "Followed by DJ Night",
       venue: "Umrao, Majestic Resort",
       venueAddress: "Kesar Chauraha",
       venueId: "venue-jan19-20",
@@ -2039,7 +2308,8 @@ const WEDDING_CONFIG = {
   // "Here to Help" (last page). Mobile numbers with country code, e.g. "+91 98765 43210".
   // Entries still showing ADD_ (or without a number) are hidden.
   helpContacts: [
-    { name: "Devraj Jain", phone: "+919929620004" }
+    { name: "Devraj Jain", phone: "+919929620004" },
+    { name: "Rajeev Jain", phone: "+919001239913" }
   ],
 
   // Greeting copy per ?style= value. {name} = guest, {couple} = "Yash & Somya".
@@ -2395,6 +2665,7 @@ const WEDDING_CONFIG = {
         block.appendChild(h);
         const times = Array.isArray(part.times) && part.times.length ? part.times : [part.time];
         times.forEach((t) => block.appendChild(el("p", "event-time", cleanText(t, 80))));
+        if (part.afterTime) block.appendChild(el("p", "event-after-time", cleanText(part.afterTime, 80)));
         block.appendChild(cloneTemplate("tpl-divider"));
         if (part.caption) block.appendChild(el("p", "event-caption", `“${part.caption}”`));
         if (block !== frag) frag.appendChild(block);
@@ -2603,6 +2874,262 @@ const WEDDING_CONFIG = {
       d.addEventListener("click", (e) => { if (e.target === d) closeDialog(d); });
       $$("[data-close]", d).forEach((b) => b.addEventListener("click", () => closeDialog(d)));
     });
+  }
+
+  /* ---------- Save the date: swipe scrubs the torn-paper roll ---------- */
+  function setupSaveTheDate() {
+    const section = $("[data-save-date]");
+    const card = $("[data-reveal-card]");
+    const video = $("[data-reveal-video]");
+    const under = $("[data-reveal-under]");
+    const extras = $("[data-reveal-extras]");
+    const skipBtn = $("[data-reveal-skip]");
+    const calendarBtn = $("[data-add-calendar]");
+    if (!section || !card || !video) return;
+
+    const CONFIG = {
+      VIDEO_IN: 0,
+      VIDEO_OUT: 1,
+      EDGE_PATH: [
+        [0.00, -16],
+        [0.22, 22],
+        [0.48, 40],
+        [0.74, 62],
+        [0.94, 80],
+        [1.00, 100]
+      ],
+      EXTRAS_FROM: 58,
+      EXTRAS_TO: 82,
+      DRAG_SPAN: 0.90,
+      DRAG_MIN_PX: 220,
+      THRESHOLD: 0.90,
+      SNAP_MS: 380,
+      SNAP_EXTRA: 260,
+      SKIP_AFTER_MS: 15000
+    };
+
+    let duration = 0;
+    let progress = 0;
+    let revealed = false;
+    let started = false;
+    let dragging = false;
+    let pointerId = null;
+    let startX = 0;
+    let startProgress = 0;
+    let dragDistance = 300;
+    let scrubRaf = null;
+    let completeRaf = null;
+
+    const clamp01 = (n) => Math.max(0, Math.min(1, n));
+
+    function edgePathAt(p) {
+      const k = CONFIG.EDGE_PATH;
+      if (p <= k[0][0]) return k[0][1];
+      for (let i = 1; i < k.length; i++) {
+        if (p <= k[i][0]) {
+          const seg = k[i][0] - k[i - 1][0] || 1;
+          const t = (p - k[i - 1][0]) / seg;
+          return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * t;
+        }
+      }
+      return k[k.length - 1][1];
+    }
+
+    function applyProgress(p) {
+      progress = clamp01(p);
+      if (duration) {
+        const span = CONFIG.VIDEO_OUT - CONFIG.VIDEO_IN;
+        video.currentTime = (CONFIG.VIDEO_IN + span * progress) * duration;
+      }
+      const edge = Math.min(100, edgePathAt(progress));
+      if (under) under.style.setProperty("--ss-edge", edge + "%");
+      if (extras) {
+        const span = CONFIG.EXTRAS_TO - CONFIG.EXTRAS_FROM || 1;
+        extras.style.setProperty("--extras", clamp01((edge - CONFIG.EXTRAS_FROM) / span).toFixed(3));
+      }
+    }
+
+    function measure() {
+      const r = card.getBoundingClientRect();
+      dragDistance = Math.max(CONFIG.DRAG_MIN_PX, r.width * CONFIG.DRAG_SPAN);
+    }
+
+    function parkAtStart() {
+      if (revealed) return;
+      video.pause();
+      try { video.currentTime = CONFIG.VIDEO_IN * (video.duration || 0); } catch (err) {}
+      applyProgress(progress > 0 && started ? progress : 0);
+    }
+
+    function onMeta() {
+      duration = video.duration || 0;
+      measure();
+      if (revealed) {
+        video.currentTime = CONFIG.VIDEO_OUT * duration;
+        return;
+      }
+      const playAttempt = video.play();
+      if (playAttempt && playAttempt.then) {
+        playAttempt.then(() => parkAtStart()).catch(() => parkAtStart());
+      } else {
+        parkAtStart();
+      }
+    }
+
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("loadeddata", parkAtStart);
+    video.addEventListener("play", () => { if (!revealed && !dragging) video.pause(); });
+    video.addEventListener("ended", parkAtStart);
+
+    const src = video.currentSrc || video.querySelector("source")?.src || video.getAttribute("src");
+    if (src && window.fetch && window.URL && URL.createObjectURL) {
+      fetch(src).then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.blob();
+      }).then((blob) => {
+        if (!revealed) {
+          video.src = URL.createObjectURL(blob);
+          video.load();
+        }
+      }).catch(() => {});
+    }
+
+    let resizeTimer = 0;
+    window.addEventListener("resize", () => {
+      if (revealed) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(measure, 200);
+    });
+
+    function begin(e) {
+      if (revealed) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      dragging = true;
+      pointerId = e.pointerId;
+      try { card.setPointerCapture(pointerId); } catch (err) {}
+      card.classList.add("is-dragging");
+      startX = e.clientX;
+      startProgress = progress;
+      if (!started) {
+        started = true;
+        section.classList.add("is-started");
+      }
+      video.pause();
+    }
+
+    function move(e) {
+      if (!dragging || revealed) return;
+      if (e.cancelable) e.preventDefault();
+      const p = startProgress + (e.clientX - startX) / dragDistance;
+      if (scrubRaf) cancelAnimationFrame(scrubRaf);
+      scrubRaf = requestAnimationFrame(() => applyProgress(p));
+    }
+
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove("is-dragging");
+      try { card.releasePointerCapture(pointerId); } catch (err) {}
+      if (!revealed && progress >= CONFIG.THRESHOLD) complete();
+    }
+
+    card.addEventListener("pointerdown", begin);
+    card.addEventListener("pointermove", move);
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+    card.addEventListener("dragstart", (e) => e.preventDefault());
+    card.addEventListener("selectstart", (e) => e.preventDefault());
+
+    function finishReveal() {
+      if (revealed) return;
+      revealed = true;
+      progress = 1;
+      started = true;
+      section.classList.add("is-started", "is-revealed");
+      if (under) under.style.setProperty("--ss-edge", "100%");
+      if (extras) extras.style.setProperty("--extras", "1");
+      if (duration) video.currentTime = CONFIG.VIDEO_OUT * duration;
+    }
+
+    function complete() {
+      if (revealed) return;
+      const from = progress;
+      let t0 = null;
+      const dur = CONFIG.SNAP_MS + (1 - from) * CONFIG.SNAP_EXTRA;
+      if (completeRaf) cancelAnimationFrame(completeRaf);
+      function step(now) {
+        if (t0 === null) t0 = now;
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        applyProgress(from + (1 - from) * eased);
+        if (t < 1) completeRaf = requestAnimationFrame(step);
+        else finishReveal();
+      }
+      completeRaf = requestAnimationFrame(step);
+    }
+
+    setTimeout(() => {
+      if (!revealed) section.classList.add("is-offer-skip");
+    }, CONFIG.SKIP_AFTER_MS);
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", () => {
+        if (revealed) return;
+        progress = Math.max(progress, CONFIG.THRESHOLD);
+        complete();
+      });
+    }
+
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", "Swipe or press to reveal the wedding dates");
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!revealed) complete();
+      }
+    });
+
+    if (reducedMotion()) {
+      const revealNow = () => {
+        duration = video.duration || duration;
+        finishReveal();
+      };
+      if (video.readyState >= 1) revealNow();
+      else video.addEventListener("loadedmetadata", revealNow, { once: true });
+    }
+
+    if (calendarBtn) {
+      calendarBtn.addEventListener("click", () => {
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+        const ics = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//Yash and Somya Wedding//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          "BEGIN:VEVENT",
+          "UID:yash-somya-wedding-2027@praviinvite.online",
+          `DTSTAMP:${stamp}`,
+          "DTSTART;VALUE=DATE:20270118",
+          "DTEND;VALUE=DATE:20270121",
+          "SUMMARY:Yash & Somya Wedding Celebrations",
+          "LOCATION:Fort - Jashn & Umrao\\, Majestic Resort",
+          "DESCRIPTION:Wedding celebrations of Yash & Somya · 18–20 January 2027",
+          "END:VEVENT",
+          "END:VCALENDAR"
+        ].join("\r\n");
+        const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "Yash-Somya-Wedding.ics";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      });
+    }
   }
 
   /* ---------- 7. Countdown (absolute instant, so correct in every time zone) ---------- */
@@ -3151,6 +3678,7 @@ const WEDDING_CONFIG = {
   safe("help", renderHelp);
   safe("dialogs", setupDialogs);
   safe("nav", setupNav);
+  safe("saveTheDate", setupSaveTheDate);
   safe("countdown", setupCountdown);
   safe("music", setupMusic);
   safe("caricature", setupCaricature);
