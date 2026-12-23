@@ -22,7 +22,8 @@
     .reveal { opacity: 1 !important; transform: none !important; }
     .save-date-under { -webkit-mask-image: none !important; mask-image: none !important; }
     .save-date-extras { opacity: 1 !important; pointer-events: auto !important; }
-    .save-date-hint, .save-date-skip { display: none !important; }
+    .save-date-hint, .save-date-skip, .save-date-roll { display: none !important; }
+    .save-date-card { background: #7a2430 !important; }
   </style>
 </noscript>
 
@@ -467,7 +468,7 @@ a { color: inherit; }
 .salutation { font-family: var(--salutation); font-size: clamp(1.8rem, 6vw, 2.3rem); line-height: 1.15; color: var(--gold-deep); }
 .greeting-line { font: 400 1.18rem/1.5 var(--serif); margin-top: 4px; }
 
-/* Save the date — swipe scrubs a torn-paper roll, then the date appears */
+/* Save the date — swipe unrolls a canvas paper roll, then the date appears */
 .save-date {
   max-width: 420px;
   margin: 22px auto 0;
@@ -496,13 +497,11 @@ a { color: inherit; }
   -webkit-user-drag: none;
 }
 .save-date-card.is-dragging { cursor: grabbing; }
-.save-date-video {
+.save-date-roll {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: cover;
   z-index: 1;
   pointer-events: none;
-  -webkit-user-drag: none;
 }
 .save-date-under,
 .save-date-extras {
@@ -1435,9 +1434,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
           <p class="kicker">Mark your calendar</p>
           <h2 class="save-date-title">Save the Date</h2>
           <div class="save-date-card" data-reveal-card>
-            <video class="save-date-video" data-reveal-video muted playsinline preload="auto" draggable="false" aria-label="Swipe to unroll the paper and reveal the wedding date">
-              <source src="../video/save-date-roll.mp4" type="video/mp4" />
-            </video>
+            <canvas class="save-date-roll" data-reveal-roll aria-hidden="true"></canvas>
             <div class="save-date-under" data-reveal-under>
               <p class="save-date-when">20 Jan 2027</p>
               <p class="save-date-note">Wedding celebrations</p>
@@ -2663,20 +2660,20 @@ const WEDDING_CONFIG = {
     });
   }
 
-  /* ---------- Save the date: swipe scrubs the torn-paper roll ---------- */
+  /* ---------- Save the date: swipe unrolls a canvas paper roll ---------- */
   function setupSaveTheDate() {
     const section = $("[data-save-date]");
     const card = $("[data-reveal-card]");
-    const video = $("[data-reveal-video]");
+    const canvas = $("[data-reveal-roll]");
     const under = $("[data-reveal-under]");
     const extras = $("[data-reveal-extras]");
     const skipBtn = $("[data-reveal-skip]");
     const calendarBtn = $("[data-add-calendar]");
-    if (!section || !card || !video) return;
+    if (!section || !card || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     const CONFIG = {
-      VIDEO_IN: 0,
-      VIDEO_OUT: 1,
       EDGE_PATH: [
         [0.00, -16],
         [0.22, 22],
@@ -2695,7 +2692,6 @@ const WEDDING_CONFIG = {
       SKIP_AFTER_MS: 15000
     };
 
-    let duration = 0;
     let progress = 0;
     let revealed = false;
     let started = false;
@@ -2706,8 +2702,14 @@ const WEDDING_CONFIG = {
     let dragDistance = 300;
     let scrubRaf = null;
     let completeRaf = null;
+    let paper = null;
 
     const clamp01 = (n) => Math.max(0, Math.min(1, n));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const hash = (n) => {
+      const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return x - Math.floor(x);
+    };
 
     function edgePathAt(p) {
       const k = CONFIG.EDGE_PATH;
@@ -2722,12 +2724,174 @@ const WEDDING_CONFIG = {
       return k[k.length - 1][1];
     }
 
+    function tear(x, seed, amp) {
+      return (
+        Math.sin(x * 0.029 + seed) * amp * 0.40 +
+        Math.sin(x * 0.077 + seed * 1.7) * amp * 0.24 +
+        Math.sin(x * 0.173 + seed * 2.3) * amp * 0.12 +
+        (hash(Math.floor(x / 1.25) + seed * 40) - 0.5) * amp * 1.28
+      );
+    }
+
+    function mix(c1, c2, t) {
+      return [
+        Math.round(lerp(c1[0], c2[0], t)),
+        Math.round(lerp(c1[1], c2[1], t)),
+        Math.round(lerp(c1[2], c2[2], t))
+      ];
+    }
+    const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+    function makePaper(w, h) {
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const p = off.getContext("2d");
+      p.fillStyle = "#efe6d6";
+      p.fillRect(0, 0, w, h);
+      const img = p.getImageData(0, 0, w, h);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (hash(i * 0.013) - 0.5) * 16;
+        d[i] = Math.max(0, Math.min(255, d[i] + n));
+        d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n * 0.92));
+        d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.78));
+      }
+      p.putImageData(img, 0, 0);
+      return off;
+    }
+
+    function drawFibers(x0, x1, yAt, dir, seed, h) {
+      if (x1 - x0 < 1) return;
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let x = x0; x <= x1; x += 1.15) {
+        const y = yAt(x);
+        const len = (1.4 + hash(x * 0.41 + seed) * 6.2) * dir;
+        const drift = (hash(x * 0.19 + seed * 3) - 0.5) * 1.6;
+        ctx.strokeStyle = hash(x + seed) > 0.55 ? "rgba(255, 250, 242, 0.82)" : "rgba(236, 214, 196, 0.55)";
+        ctx.lineWidth = Math.max(0.7, h * 0.0022);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + drift, y + len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function rollWave(t, seed) {
+      return Math.sin(t * Math.PI * 2.2 + seed) * 0.62 + Math.sin(t * Math.PI * 4.6 + seed * 1.8) * 0.28;
+    }
+
+    function drawRoll(p) {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+      if (!paper || paper.width !== w || paper.height !== h) paper = makePaper(w, h);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(paper, 0, 0);
+
+      const edge = edgePathAt(p);
+      const bandTop = h * 0.295;
+      const bandBot = h * 0.705;
+      const amp = Math.max(3.6, h * 0.014);
+      const rollW = Math.max(22, w * 0.092);
+      const startX = w * 0.018;
+      const travel = clamp01((Math.max(edge, 0) + 2) / 102);
+      const rollX = startX + travel * (w - rollW - startX);
+      const revealX = Math.max(startX + rollW * 0.18, Math.min(w, rollX + rollW * 0.12));
+
+      ctx.beginPath();
+      ctx.moveTo(0, bandTop + tear(0, 1.2, amp));
+      for (let x = 0; x <= revealX; x += 1.5) ctx.lineTo(x, bandTop + tear(x, 1.2, amp));
+      ctx.lineTo(revealX, bandBot + tear(revealX, 4.4, amp));
+      for (let x = revealX; x >= 0; x -= 1.5) ctx.lineTo(x, bandBot + tear(x, 4.4, amp));
+      ctx.closePath();
+      const maroon = ctx.createLinearGradient(0, bandTop, 0, bandBot);
+      maroon.addColorStop(0, "#8d2c38");
+      maroon.addColorStop(0.48, "#74202c");
+      maroon.addColorStop(1, "#5f1722");
+      ctx.fillStyle = maroon;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      ctx.globalAlpha = 0.10;
+      ctx.fillStyle = "#f4d8c8";
+      for (let i = 0; i < 140; i++) {
+        const fx = hash(i * 3.1) * revealX;
+        const fy = bandTop + hash(i * 7.7) * (bandBot - bandTop);
+        ctx.fillRect(fx, fy, 1.1, 1.1);
+      }
+      ctx.restore();
+
+      drawFibers(0, revealX, (x) => bandTop + tear(x, 1.2, amp), -1, 1.2, h);
+      drawFibers(0, revealX, (x) => bandBot + tear(x, 4.4, amp), 1, 4.4, h);
+
+      const top = bandTop - h * 0.058;
+      const bot = bandBot + h * 0.066;
+      const shade = clamp01((p - 0.08) / 0.78);
+      const left = mix([247, 239, 227], [184, 86, 96], shade);
+      const mid = mix([226, 212, 194], [138, 44, 54], shade);
+      const right = mix([168, 150, 136], [82, 20, 30], shade);
+      const topAmp = h * 0.030;
+      const botAmp = h * 0.034;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(62, 42, 32, 0.16)";
+      ctx.beginPath();
+      ctx.ellipse(rollX + rollW * 0.52, bot + h * 0.010, rollW * 0.58, h * 0.016, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const g = ctx.createLinearGradient(rollX, 0, rollX + rollW, 0);
+      g.addColorStop(0, rgb(left));
+      g.addColorStop(0.18, rgb(mix(left, mid, 0.28)));
+      g.addColorStop(0.52, rgb(mid));
+      g.addColorStop(0.80, rgb(mix(mid, right, 0.58)));
+      g.addColorStop(1, rgb(right));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      const steps = 22;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = rollX + rollW * t;
+        const y = top + rollWave(t, 0.9) * topAmp;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        const x = rollX + rollW * t;
+        const y = bot + rollWave(t, 3.6) * botAmp;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      const curl = ctx.createLinearGradient(rollX, 0, rollX + rollW, 0);
+      curl.addColorStop(0, "rgba(255,255,255,0.18)");
+      curl.addColorStop(0.22, "rgba(255,255,255,0.05)");
+      curl.addColorStop(0.72, "rgba(40, 16, 18, 0.04)");
+      curl.addColorStop(1, "rgba(28, 8, 12, 0.22)");
+      ctx.fillStyle = curl;
+      ctx.fillRect(rollX, top - topAmp, rollW, bot - top + topAmp + botAmp);
+      ctx.restore();
+
+      ctx.strokeStyle = shade < 0.45 ? "rgba(255,255,255,0.34)" : "rgba(255, 214, 214, 0.22)";
+      ctx.lineWidth = Math.max(1.1, rollW * 0.055);
+      ctx.beginPath();
+      ctx.moveTo(rollX + rollW * 0.17, top + 7);
+      ctx.lineTo(rollX + rollW * 0.17, bot - 7);
+      ctx.stroke();
+    }
+
     function applyProgress(p) {
       progress = clamp01(p);
-      if (duration) {
-        const span = CONFIG.VIDEO_OUT - CONFIG.VIDEO_IN;
-        video.currentTime = (CONFIG.VIDEO_IN + span * progress) * duration;
-      }
+      drawRoll(progress);
       const edge = Math.min(100, edgePathAt(progress));
       if (under) under.style.setProperty("--ss-edge", edge + "%");
       if (extras) {
@@ -2736,57 +2900,15 @@ const WEDDING_CONFIG = {
       }
     }
 
-    function measure() {
+    function resizeRoll() {
       const r = card.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(r.width * dpr));
+      canvas.height = Math.max(1, Math.round(r.height * dpr));
       dragDistance = Math.max(CONFIG.DRAG_MIN_PX, r.width * CONFIG.DRAG_SPAN);
+      paper = null;
+      applyProgress(revealed ? 1 : progress);
     }
-
-    function parkAtStart() {
-      if (revealed) return;
-      video.pause();
-      try { video.currentTime = CONFIG.VIDEO_IN * (video.duration || 0); } catch (err) {}
-      applyProgress(progress > 0 && started ? progress : 0);
-    }
-
-    function onMeta() {
-      duration = video.duration || 0;
-      measure();
-      if (revealed) {
-        video.currentTime = CONFIG.VIDEO_OUT * duration;
-        return;
-      }
-      const playAttempt = video.play();
-      if (playAttempt && playAttempt.then) {
-        playAttempt.then(() => parkAtStart()).catch(() => parkAtStart());
-      } else {
-        parkAtStart();
-      }
-    }
-
-    video.addEventListener("loadedmetadata", onMeta);
-    video.addEventListener("loadeddata", parkAtStart);
-    video.addEventListener("play", () => { if (!revealed && !dragging) video.pause(); });
-    video.addEventListener("ended", parkAtStart);
-
-    const src = video.currentSrc || video.querySelector("source")?.src || video.getAttribute("src");
-    if (src && window.fetch && window.URL && URL.createObjectURL) {
-      fetch(src).then((res) => {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.blob();
-      }).then((blob) => {
-        if (!revealed) {
-          video.src = URL.createObjectURL(blob);
-          video.load();
-        }
-      }).catch(() => {});
-    }
-
-    let resizeTimer = 0;
-    window.addEventListener("resize", () => {
-      if (revealed) return;
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(measure, 200);
-    });
 
     function begin(e) {
       if (revealed) return;
@@ -2801,7 +2923,6 @@ const WEDDING_CONFIG = {
         started = true;
         section.classList.add("is-started");
       }
-      video.pause();
     }
 
     function move(e) {
@@ -2835,7 +2956,7 @@ const WEDDING_CONFIG = {
       section.classList.add("is-started", "is-revealed");
       if (under) under.style.setProperty("--ss-edge", "100%");
       if (extras) extras.style.setProperty("--extras", "1");
-      if (duration) video.currentTime = CONFIG.VIDEO_OUT * duration;
+      drawRoll(1);
     }
 
     function complete() {
@@ -2877,14 +2998,14 @@ const WEDDING_CONFIG = {
       }
     });
 
-    if (reducedMotion()) {
-      const revealNow = () => {
-        duration = video.duration || duration;
-        finishReveal();
-      };
-      if (video.readyState >= 1) revealNow();
-      else video.addEventListener("loadedmetadata", revealNow, { once: true });
-    }
+    let resizeTimer = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeRoll, 120);
+    });
+
+    resizeRoll();
+    if (reducedMotion()) finishReveal();
 
     if (calendarBtn) {
       calendarBtn.addEventListener("click", () => {
